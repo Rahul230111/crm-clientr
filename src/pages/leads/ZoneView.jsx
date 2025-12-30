@@ -68,7 +68,7 @@ const ZoneView = () => {
                 accountsApiUrl += `&startDate=${startDate}&endDate=${endDate}`;
             }
 
-            if (role === "Employee" && currentUserId) {
+            if (role === "Techie" && currentUserId) {
                 accountsApiUrl += `&userId=${currentUserId}&role=${role}`;
             }
 

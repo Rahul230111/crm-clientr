@@ -148,9 +148,9 @@
         const fetchAllTabCounts = async () => {
             try {
                 let countsApiUrl = `${API_URL}/counts`;
-                if (role === "Employee" && currentUserId) {
+                if (role === "Techie" && currentUserId) {
                     countsApiUrl += `?userId=${currentUserId}&role=${role}`;
-                } else if (role === "Team Leader" && currentUserId) {
+                } else if (role === "CRM" && currentUserId) {
                     countsApiUrl += `?teamLeaderId=${currentUserId}&role=${role}`;
                 }
                 const countsResponse = await axios.get(countsApiUrl);
@@ -196,9 +196,9 @@
                     }
                 });
 
-                if (role === "Employee" && currentUserId) {
+                if (role === "Techie" && currentUserId) {
                     accountsApiUrl += `&userId=${currentUserId}&role=${role}`;
-                } else if (role === "Team Leader" && currentUserId) {
+                } else if (role === "CRM" && currentUserId) {
                     accountsApiUrl += `&teamLeaderId=${currentUserId}&role=${role}`;
                 }
 
@@ -739,7 +739,7 @@
                         }}
                     />
                     <Space> 
-                        <Select
+                        {/* <Select
                             defaultValue="all"
                             style={{ width: 150 }}
                             value={zoneFilter}
@@ -771,7 +771,7 @@
                                 {zone.name}
                                 </Option>
                             ))}
-                            </Select>
+                            </Select> */}
                         <Button
                             type="primary"
                             icon={<PlusOutlined />}

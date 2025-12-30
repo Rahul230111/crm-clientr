@@ -11,7 +11,7 @@ export default defineConfig({
 
     proxy: {
       '/api': {
-        target: 'https://megacrane-crm.onrender.com',
+        target: 'https://syncbilwa-app-4qmvq.ondigitalocean.app',
         changeOrigin: true,
         secure: false
       }

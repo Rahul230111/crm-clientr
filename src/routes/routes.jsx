@@ -30,6 +30,7 @@ const TeamManagement = React.lazy(() => import('../pages/user/TeamManagement'));
 const CombinedManagement = React.lazy(() => import('../pages/user/CombinedManagement'));
 
 const Product = React.lazy(() => import('../pages/product/Product'));
+const Task = React.lazy(() => import('../pages/task/Task.jsx'));
 const ZoneView = React.lazy(() => import('../pages/leads/ZoneView'));
 
 // Protected app routes
@@ -37,7 +38,7 @@ export const appRoutes = [
   {
     path: '/dashboard',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin','Employee',  'Team Leader']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <Dashboard />
       </RoleGuard>
     ),
@@ -45,7 +46,7 @@ export const appRoutes = [
   {
     path: '/invoicedashboard',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin',  'Team Leader']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <InvoiceDashboard />
       </RoleGuard>
     ),
@@ -53,7 +54,7 @@ export const appRoutes = [
   {
     path: '/profile',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin', 'Employee', 'Team Leader']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <Profile />
       </RoleGuard>
     ),
@@ -61,7 +62,7 @@ export const appRoutes = [
   {
     path: '/settings',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin', 'Employee', 'Team Leader']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <Settings />
       </RoleGuard>
     ),
@@ -69,7 +70,7 @@ export const appRoutes = [
   {
     path: '/leads',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader', 'Employee', "QTTEAM"]}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <Leads />
       </RoleGuard>
     ),
@@ -77,7 +78,7 @@ export const appRoutes = [
    {
     path: '/leads/enquiry/:id',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader', 'Employee',"QTTEAM"]}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <EnquiryInnerPage/>
       </RoleGuard>
     ),
@@ -85,7 +86,7 @@ export const appRoutes = [
   {
     path: '/customers',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader', 'Employee']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <Customers />
       </RoleGuard>
     ),
@@ -93,7 +94,7 @@ export const appRoutes = [
   {
     path: '/zone-view',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader', 'Employee']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <ZoneView />
       </RoleGuard>
     ),
@@ -101,7 +102,7 @@ export const appRoutes = [
   {
     path: '/customers/:id',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader', 'Employee']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <CustomerProfile />
       </RoleGuard>
     ),
@@ -117,8 +118,16 @@ export const appRoutes = [
   {
     path: '/products',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <Product />
+      </RoleGuard>
+    ),
+  },
+    {
+    path: '/Task',
+    element: (
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
+        <Task/>
       </RoleGuard>
     ),
   },
@@ -141,7 +150,7 @@ export const appRoutes = [
   {
     path: '/quotation',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <QuotationPage />
       </RoleGuard>
     ),
@@ -149,7 +158,7 @@ export const appRoutes = [
   {
     path: '/quotation/form',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <QuotationForm />
       </RoleGuard>
     ),
@@ -157,7 +166,7 @@ export const appRoutes = [
   {
     path: '/quotation/list',
     element: (
-      <RoleGuard allowedRoles={['Admin', 'Superadmin' , 'Team Leader']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <QuotationList />
       </RoleGuard>
     ),
@@ -165,7 +174,7 @@ export const appRoutes = [
   {
     path: '/management',
     element: (
-      <RoleGuard allowedRoles={['Superadmin', 'Admin']}>
+      <RoleGuard allowedRoles={['Admin', 'Superadmin','Techie', 'CRM']}>
         <CombinedManagement />
       </RoleGuard>
     ),

@@ -277,8 +277,8 @@ const Dashboard = () => {
       const monthEnd = monthMoment.endOf("month");
 
       // Conditionally add assignedTo query parameter if the user is an employee
-      const accountApiUrl = role === 'employee' ? `/api/accounts?assignedTo=${currentUserId}` : "/api/accounts";
-      const quotationApiUrl = role === 'employee' ? `/api/quotations?assignedTo=${currentUserId}` : "/api/quotations";
+      const accountApiUrl = role === 'CRM' || "Techie" ? `/api/accounts?assignedTo=${currentUserId}` : "/api/accounts";
+      const quotationApiUrl = role === 'CRM' || "Techie" ? `/api/quotations?assignedTo=${currentUserId}` : "/api/quotations";
       // Assuming invoices are not directly assigned, or fetching all is acceptable
       const invoiceApiUrl = "/api/invoices";
 
@@ -918,7 +918,7 @@ const Dashboard = () => {
         <Title level={2} style={{ margin: 0 }}>
           Dashboard
         </Title>
-
+{/* 
         <Select
           defaultValue="all"
           style={{ width: 150 }}
@@ -933,11 +933,11 @@ const Dashboard = () => {
               {zone.name}
               </Option>
           ))}
-          </Select>
+          </Select> */}
       </div>
       {/* Metric Cards for Business Accounts, Converted Customers, and Total Invoice Amount */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} sm={12} md={12} lg={5}>
+        <Col xs={24} sm={12} md={12} lg={6}>
           <DashboardMetricCard
             title="Leads"
             value={totalLeads}
@@ -948,7 +948,7 @@ const Dashboard = () => {
             trendLabel="Accounts Growth"
           />
         </Col>
-        <Col xs={24} sm={12} md={12} lg={5}>
+        <Col xs={24} sm={12} md={12} lg={6}>
           <DashboardMetricCard
             title="Enquiry  "
             value={waitingLeadsPie}
@@ -960,7 +960,7 @@ const Dashboard = () => {
           />
         </Col>
         {/* NEW CARD: Quotations Sent */}
-        <Col xs={24} sm={12} md={12} lg={5}>
+        {/* <Col xs={24} sm={12} md={12} lg={5}>
           <DashboardMetricCard
             title="Quotations "
             value={quotationsSentPie}
@@ -970,8 +970,8 @@ const Dashboard = () => {
             cardColor="linear-gradient(135deg, #0dcccc, #0dcccc)" // Yellow/Amber gradient
             trendLabel="Quotations Sent Trend"
           />
-        </Col>
-        <Col xs={24} sm={12} md={12} lg={5}>
+        </Col> */}
+        <Col xs={24} sm={12} md={12} lg={6}>
           <DashboardMetricCard
             title="Converted  "
             value={totalCustomers}
@@ -984,7 +984,7 @@ const Dashboard = () => {
         </Col>
 
         {/* Metric Card for Closed Accounts */}
-        <Col xs={24} sm={12} md={12} lg={4}>
+        <Col xs={24} sm={12} md={12} lg={6}>
           <DashboardMetricCard
             title="Closed  "
             value={totalClosedAccounts}

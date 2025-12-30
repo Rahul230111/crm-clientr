@@ -607,16 +607,16 @@ const Profile = () => {
                     <span>Superadmin</span>
                   </Space>
                 </Select.Option>
-                <Select.Option value="Admin">
+                <Select.Option value="CRM">
                   <Space>
                     <CrownOutlined style={{ color: "#ef7a1b" }} />
-                    <span>Admin</span>
+                    <span>CRM</span>
                   </Space>
                 </Select.Option>
-                <Select.Option value="Employee">
+                <Select.Option value="Techie">
                   <Space>
                     <CrownOutlined style={{ color: "#52c41a" }} />
-                    <span>Employee</span>
+                    <span>Techie</span>
                   </Space>
                 </Select.Option>
               </Select>

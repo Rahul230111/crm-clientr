@@ -22,31 +22,31 @@ const MobileNavbar = () => {
       key: "/dashboard",
       icon: <DashboardOutlined />,
       label: "Dashboard",
-      roles: ["Admin", "Superadmin", "Employee"],
+      roles: ["Admin", "Superadmin", "Techie", "CRM"],
     },
     {
       key: "/leads",
       icon: <SolutionOutlined />,
       label: "Leads",
-      roles: ["Admin", "Superadmin"],
+      roles: ["Admin", "Superadmin", "Techie", "CRM"],
     },
     {
       key: "/quotation",
       icon: <FileTextOutlined />,
       label: "Quotations",
-      roles: ["Admin", "Superadmin"],
+      roles: ["Admin", "Superadmin", "Techie", "CRM"],
     },
     {
       key: "/customers",
       icon: <UserOutlined />,
       label: "Customers",
-      roles: ["Admin", "Superadmin"],
+      roles: ["Admin", "Superadmin", "Techie", "CRM"],
     },
     {
       key: "/products",
       icon: <FileAddOutlined />,
       label: "Products",
-      roles: ["Admin", "Superadmin"],
+      roles: ["Admin", "Superadmin", "Techie", "CRM"],
     },
   ];
 

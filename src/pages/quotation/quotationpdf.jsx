@@ -154,7 +154,7 @@ export const downloadQuotationPdf = async (record) => {
             pdf.setFontSize(pdfStyles.fontSize.companyName);
             pdf.setTextColor(pdfStyles.colors.primary);
             pdf.setFont(pdfStyles.font.family, pdfStyles.font.bold);
-            pdf.text("MEGA CRANES INDIA PRIVATE LIMITED", pdfWidth / 2, pdfStyles.spacing.padding + 5, { align: "center" });
+            pdf.text("Sync + INDIA PRIVATE LIMITED", pdfWidth / 2, pdfStyles.spacing.padding + 5, { align: "center" });
             pdf.setFontSize(pdfStyles.fontSize.isoText);
             pdf.setTextColor(pdfStyles.colors.primary);
             pdf.setFont(pdfStyles.font.family, pdfStyles.font.normal);
@@ -253,7 +253,7 @@ export const downloadQuotationPdf = async (record) => {
         pdf.setFont(pdfStyles.font.family, pdfStyles.font.normal);
         pdf.text("We thank you for enquiry, we are pleased to submit our Techno Commercial Offer, as under.", pdfStyles.spacing.padding, y, { maxWidth: pdfWidth - 2 * pdfStyles.spacing.padding });
         y += pdfStyles.spacing.lineHeight * 2;
-        pdf.text("We, “Mega Cranes” is a Promising & Reliable Original Equipment Manufacturer of Overhead Cranes and Electric Wire Rope Hoist in South India, situated at Coimbatore more than a decade.", pdfStyles.spacing.padding, y, { maxWidth: pdfWidth - 2 * pdfStyles.spacing.padding });
+        pdf.text("We, “Sync +” is a Promising & Reliable Original Equipment Manufacturer of Overhead Cranes and Electric Wire Rope Hoist in South India, situated at Coimbatore more than a decade.", pdfStyles.spacing.padding, y, { maxWidth: pdfWidth - 2 * pdfStyles.spacing.padding });
         y += pdfStyles.spacing.lineHeight * 2;
         pdf.text("We are also an Authorized Crane Partner of “KITO” Japan for Electric Chain Hoist, Manual Hoist, Rope Hoist. KITO is the Worlds No.1 Chain Hoist manufacturer.", pdfStyles.spacing.padding, y, { maxWidth: pdfWidth - 2 * pdfStyles.spacing.padding });
         y += pdfStyles.spacing.lineHeight * 4;
@@ -272,7 +272,7 @@ export const downloadQuotationPdf = async (record) => {
         pdf.text("Yours Faithfully", pdfStyles.spacing.padding, y);
         y += pdfStyles.spacing.lineHeight;
         pdf.setFont(pdfStyles.font.family, pdfStyles.font.bold);
-        pdf.text("For MEGA CRANES INDIA PVT LTD.,", pdfStyles.spacing.padding, y);
+        pdf.text("For Sync + INDIA PVT LTD.,", pdfStyles.spacing.padding, y);
         y += pdfStyles.spacing.lineHeight * 3;
         pdf.text("Sivaraman.P.S", pdfStyles.spacing.padding, y);
         y += pdfStyles.spacing.lineHeight;
@@ -551,7 +551,7 @@ export const downloadQuotationPdf = async (record) => {
             await addHeader();
             y += pdfStyles.spacing.lineHeight * 2;
         }
-        pdf.text("For MEGA CRANES INDIA PVT LTD.,", pdfStyles.spacing.padding, y);
+        pdf.text("For Sync + INDIA PVT LTD.,", pdfStyles.spacing.padding, y);
         y += pdfStyles.spacing.lineHeight * 3;
         pdf.text("Sivaraman.P.S", pdfStyles.spacing.padding, y);
         y += pdfStyles.spacing.lineHeight;

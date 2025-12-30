@@ -19,9 +19,6 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import './sidebar.css';
 
-import logoCollapsed from "../../assets/megacranesmall.png";
-import logoExpanded from "../../assets/megacrane.png";
-
 const Sidebar = ({ collapsed }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,12 +38,12 @@ const Sidebar = ({ collapsed }) => {
           key: "/dashboard",
           icon: <DashboardOutlined />,
           label: collapsed ? null : "Dashboard",
-          roles: ["Admin", "Superadmin", "Employee", "Team Leader"],
+          roles: ["Admin", "Superadmin", "CRM", "Techie"],
           children: [
             {
               key: "/dashboard/deals",
               label: "Leads Dashboard",
-              roles: ["Admin", "Superadmin", "Team Leader", "Employee"],
+              roles: ["Admin", "Superadmin", "CRM", "Techie"],
             },
           ],
         },
@@ -54,37 +51,37 @@ const Sidebar = ({ collapsed }) => {
           key: "/application",
           icon: <AppstoreOutlined />,
           label: collapsed ? null : "Application",
-          roles: ["Admin", "Superadmin", "Team Leader", "Employee" , "QTTEAM"],
+          roles: ["Admin", "Superadmin", "CRM", "Techie"],
           children: [
             {
               key: "/leads",
               icon: <SolutionOutlined />,
               label: "Leads",
-              roles: ["Admin", "Employee", "Superadmin", "Team Leader", "QTTEAM"],
+              roles: ["Admin", "Superadmin", "CRM", "Techie"],
             },
             {
               key: "/customers",
               icon: <UserOutlined />,
               label: "Customers",
-              roles: ["Admin", "Employee", "Superadmin", "Team Leader"],
+              roles: ["Admin", "Superadmin", "CRM", "Techie"],
             },
             {
-                key: "/zone-view",
+                key: "/task",
                 icon: <PartitionOutlined />,
-                label: "Zone View",
-                roles: ["Admin", "Employee", "Superadmin", "Team Leader"],
+                label: "Task",
+                roles: ["Admin", "Superadmin", "CRM", "Techie"],
             },
-            {
-              key: "/quotation",
-              icon: <FileTextOutlined />,
-              label: "Quotations",
-              roles: ["Admin", "Superadmin", "Team Leader"],
-            },
+            // {
+            //   key: "/quotation",
+            //   icon: <FileTextOutlined />,
+            //   label: "Quotations",
+            //   roles: ["Admin", "Superadmin", "Team Leader"],
+            // },
             {
               key: "/products",
               icon: <FileAddOutlined />,
               label: "Products",
-              roles: ["Admin", "Superadmin", "Team Leader"],
+              roles: ["Admin", "Superadmin", "CRM"],
             },
           ],
         },
@@ -92,7 +89,7 @@ const Sidebar = ({ collapsed }) => {
           key: "/super-admin",
           icon: <UserSwitchOutlined />,
           label: collapsed ? null : "User Manage",
-          roles: ["Superadmin", "Admin", "Employee", "Team Leader"],
+          roles: ["Admin", "Superadmin", "CRM", "Techie"],
           children: [
             {
               key: "/management",
@@ -104,7 +101,7 @@ const Sidebar = ({ collapsed }) => {
               key: "/profile",
               icon: <UserOutlined />,
               label: "Profile",
-              roles: ["Superadmin", "Admin", "Employee", "Team Leader"],
+              roles: ["Admin", "Superadmin", "CRM", "Techie"],
             },
           ],
         },
@@ -160,7 +157,7 @@ const Sidebar = ({ collapsed }) => {
           borderBottom: "1px solid #f0f0f0",
         }}
       >
-        <img
+        {/* <img
           src={collapsed ? logoCollapsed : logoExpanded}
           alt="Logo"
           style={{
@@ -169,7 +166,8 @@ const Sidebar = ({ collapsed }) => {
             width: collapsed ? 59 : 170,
             transition: "all 0.3s",
           }}
-        />
+        /> */}
+        <h1 style={{marginTop:"10px", marginRight: '30px'}}>SYNC +</h1>
       </div>
 
       <Menu

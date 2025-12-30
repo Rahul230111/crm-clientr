@@ -95,7 +95,7 @@ const CombinedManagement = () => {
             fetchTeams={fetchTeams}
           />
         </TabPane>
-        {(isSuperadmin || isAdmin) && (
+        {/* {(isSuperadmin || isAdmin) && (
           <TabPane tab="Department Management" key="departments">
             <DepartmentManagement
               departments={departments}
@@ -104,8 +104,8 @@ const CombinedManagement = () => {
               fetchUsers={fetchUsers}
             />
           </TabPane>
-        )}
-        {(isSuperadmin || isAdmin) && (
+        )} */}
+        {/* {(isSuperadmin || isAdmin) && (
           <TabPane tab="Team Management" key="teams">
             <TeamManagement
               teams={teams}
@@ -116,15 +116,15 @@ const CombinedManagement = () => {
               fetchUsers={fetchUsers}
             />
           </TabPane>
-        )}
-        {(isSuperadmin || isAdmin) && (
+        )} */}
+        {/* {(isSuperadmin || isAdmin) && (
           <TabPane tab="Zone Management" key="zones">
             <ZoneManagement
               zones={zones}
               fetchZones={fetchZones}
             />
           </TabPane>
-        )}
+        )} */}
       </Tabs>
     </div>
   );

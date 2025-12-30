@@ -167,7 +167,7 @@ const handleNotificationClick = async(item) => {
     <div className="top-navbar-container">
       {/* Show logo only on mobile */}
       <div className="mobile-logo-wrapper" onClick={() => setCollapsed(!collapsed)}>
-        <img src={logoExpanded} alt="logo" className="moblelogo" />
+        {/* <img src={logoExpanded} alt="logo" className="moblelogo" /> */}
       </div>
 
       {/* Notification bell and user avatar */}

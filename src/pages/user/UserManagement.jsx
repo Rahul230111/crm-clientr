@@ -45,7 +45,7 @@ const UserManagement = ({ users, departments, teams, zones, fetchUsers, fetchDep
     setEditingUser(null);
     form.resetFields();
     form.setFieldsValue({
-      role: 'Employee',
+      role: 'Techie',
       status: 'Active',
     });
     setDrawerOpen(true);
@@ -219,7 +219,7 @@ const UserManagement = ({ users, departments, teams, zones, fetchUsers, fetchDep
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h2>User Management</h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          {(isSuperadmin || isAdmin) && (
+          {/* {(isSuperadmin || isAdmin) && (
             <Select
               placeholder="Filter by Zone"
               allowClear
@@ -231,7 +231,7 @@ const UserManagement = ({ users, departments, teams, zones, fetchUsers, fetchDep
                 <Option key={zone._id} value={zone._id}>{zone.name}</Option>
               ))}
             </Select>
-          )}
+          )} */}
           
           {(isSuperadmin || isAdmin) && (
             <Button
@@ -306,9 +306,9 @@ const UserManagement = ({ users, departments, teams, zones, fetchUsers, fetchDep
               disabled={isTeamLeader && editingUser && currentUser._id !== editingUser._id}
             >
               <Option value="Superadmin" disabled={!isSuperadmin}>Superadmin</Option>
-              <Option value="Admin" disabled={!isSuperadmin}>Admin</Option>
-              <Option value="Team Leader">Team Leader</Option>
-              <Option value="Employee">Employee</Option>
+              {/* <Option value="Admin" disabled={!isSuperadmin}>Admin</Option> */}
+              <Option value="CRM">CRM</Option>
+              <Option value="Techie">Techie</Option>
             </Select>
           </Form.Item>
 
@@ -322,7 +322,7 @@ const UserManagement = ({ users, departments, teams, zones, fetchUsers, fetchDep
             </Select>
           </Form.Item>
 
-          {(isSuperadmin || isAdmin) && (
+          {/* {(isSuperadmin || isAdmin) && (
             <Form.Item name="department" label="Department">
               <Select placeholder="Select department" allowClear>
                 {departments.map(dept => (
@@ -330,9 +330,9 @@ const UserManagement = ({ users, departments, teams, zones, fetchUsers, fetchDep
                 ))}
               </Select>
             </Form.Item>
-          )}
+          )} */}
 
-          {(isSuperadmin || isAdmin) && (
+          {/* {(isSuperadmin || isAdmin) && (
             <Form.Item name="team" label="Team">
               <Select placeholder="Select team" allowClear>
                 {teams.map(team => (
@@ -341,8 +341,8 @@ const UserManagement = ({ users, departments, teams, zones, fetchUsers, fetchDep
               </Select>
             </Form.Item>
           )}
-          
-          {(isSuperadmin || isAdmin) && (
+           */}
+          {/* {(isSuperadmin || isAdmin) && (
             <Form.Item name="zone" label="Zone">
               <Select placeholder="Select zone" allowClear>
                 {zones.map(zone => (
@@ -350,7 +350,7 @@ const UserManagement = ({ users, departments, teams, zones, fetchUsers, fetchDep
                 ))}
               </Select>
             </Form.Item>
-          )}
+          )} */}
         </Form>
       </Drawer>
 

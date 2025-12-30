@@ -73,9 +73,9 @@ const Customers = () => {
                 apiUrl += `&sortOrder=${sortOrder}`;
             }
 
-            if (role === "Employee" && currentUserId) {
+            if (role === "Techie" && currentUserId) {
                 apiUrl += `&userId=${currentUserId}&role=${role}`;
-            } else if (role === "Team Leader" && currentUserId) {
+            } else if (role === "CRM" && currentUserId) {
                  apiUrl += `&teamLeaderId=${currentUserId}&role=${role}`;
             }
 
@@ -117,7 +117,7 @@ const Customers = () => {
         setLoadingZones(true);
         try {
             let zonesApiUrl = '/api/zones';
-            if (role === "Employee" && currentUserId) {
+            if (role === "Techie" && currentUserId) {
                 zonesApiUrl += `?userId=${currentUserId}`;
             } else if (role === "Team Leader" && currentUserId) {
                 zonesApiUrl += `?teamLeaderId=${currentUserId}`;
@@ -484,12 +484,12 @@ const Customers = () => {
 
                 <Tabs activeKey={activeZoneTab} onChange={handleZoneTabChange} style={{ marginBottom: 16 }}>
                     <TabPane tab="All Customers" key="all" />
-                    {zones.map(zone => (
+                    {/* {zones.map(zone => (
                         <TabPane
                             tab={<span>{zone.name}</span>}
                             key={zone._id}
                         />
-                    ))}
+                    ))} */}
                 </Tabs>
 
                 {loading ? (
