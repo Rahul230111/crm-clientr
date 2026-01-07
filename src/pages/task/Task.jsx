@@ -7,9 +7,148 @@ const Task = () => {
   const [tasks, setTasks] = useState([])
   const [loading, setLoading] = useState(true)
   const [users, setUsers] = useState([])
+  const [currentUser, setCurrentUser] = useState(null) // Add current user state
+
+  // Get current user from localStorage on component mount
+  useEffect(() => {
+    fetchCurrentUser()
+  }, [])
+
+  const fetchCurrentUser = () => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        setCurrentUser(parsedUser);
+      } else {
+        console.warn("No user found in localStorage");
+        // Optional: Redirect to login if no user found
+        // window.location.href = "/login";
+      }
+    } catch (error) {
+      console.error("Error parsing user data from localStorage:", error);
+      localStorage.removeItem("user"); // Clear corrupted data
+    }
+  }
+
+  // Helper function to get current user ID from localStorage
+  const getCurrentUserId = () => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        return parsedUser._id;
+      }
+    } catch (error) {
+      console.error("Error parsing user data from localStorage:", error);
+    }
+    return null;
+  }
+
+  // Helper function to get current user role from localStorage
+  const getCurrentUserRole = () => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        return parsedUser.role;
+      }
+    } catch (error) {
+      console.error("Error parsing user data from localStorage:", error);
+    }
+    return null;
+  }
+
+  // Check if current user can assign tasks
+  const canAssignTasks = () => {
+    const userRole = getCurrentUserRole();
+    if (!userRole) return false;
+    return userRole === "Superadmin" || userRole === "CRM";
+  }
+
+  // Check if current user can assign to specific role
+  const canAssignToUser = (targetUser) => {
+    const userRole = getCurrentUserRole();
+    if (!userRole || !targetUser) return false;
+    
+    if (userRole === "Superadmin") {
+      // Superadmin can assign to CRM and Techie
+      return targetUser.role === "CRM" || targetUser.role === "Techie";
+    }
+    
+    if (userRole === "CRM") {
+      // CRM can assign to Superadmin and Techie
+      return targetUser.role === "Superadmin" || targetUser.role === "Techie";
+    }
+    
+    return false;
+  }
+
+  // Check if current user can complete/delete this task
+  const canModifyTask = (task) => {
+    const userId = getCurrentUserId();
+    const userRole = getCurrentUserRole();
+    
+    if (!userId || !userRole) return false;
+    
+    // Superadmin can modify all tasks
+    if (userRole === "Superadmin") return true;
+    
+    // Assigned member can only complete their own tasks (once)
+    // Once completed, cannot change back to incomplete
+    if (String(task.assignedTo) === String(userId)) {
+      return !task.completed; // Can only modify if not completed yet
+    }
+    
+    // Creator of the task can delete (if they're Superadmin or CRM)
+    if (String(task.createdBy) === String(userId) && 
+        (userRole === "Superadmin" || userRole === "CRM")) {
+      return true;
+    }
+    
+    return false;
+  }
+
+  // Check if current user can delete task
+  const canDeleteTask = (task) => {
+    const userId = getCurrentUserId();
+    const userRole = getCurrentUserRole();
+    
+    if (!userId || !userRole) return false;
+    
+    // Superadmin can delete all tasks
+    if (userRole === "Superadmin") return true;
+    
+    // CRM can delete tasks they created
+    if (userRole === "CRM" && 
+        String(task.createdBy) === String(userId)) {
+      return true;
+    }
+    
+    return false;
+  }
+
+  // Get current user name for display
+  const getCurrentUserName = () => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        return parsedUser.name || "User";
+      }
+    } catch (error) {
+      console.error("Error parsing user data from localStorage:", error);
+    }
+    return "User";
+  }
+
+  // Get current user role for display
+  const getCurrentUserRoleForDisplay = () => {
+    return getCurrentUserRole() || "Unknown";
+  }
 
   useEffect(() => {
-    fetchTasks()
+    fetchTasks();
   }, [])
 
   const fetchTasks = async () => {
@@ -29,17 +168,14 @@ const Task = () => {
     fetchUsers()
   }, [])
 
- const fetchUsers = async () => {
-  try {
-    const res = await axios.get("/api/users")
-
-    setUsers(
-      res.data.filter(u => u.role === "CRM" || u.role === "Techie")
-    )
-  } catch (err) {
-    console.error(err)
+  const fetchUsers = async () => {
+    try {
+      const res = await axios.get("/api/users")
+      setUsers(res.data.filter(u => u.role === "CRM" || u.role === "Techie" || u.role === "Superadmin"))
+    } catch (err) {
+      console.error(err)
+    }
   }
-}
 
   const [form, setForm] = useState({
     title: "",
@@ -54,25 +190,35 @@ const Task = () => {
 
   // Get current date/time
   const getCurrentDateTime = () => {
-    return new Date()
+    // Get current date/time in local timezone
+    return new Date();
   }
 
   // Format date to be more readable
-  const formatDate = (dateString) => {
-    const date = new Date(dateString)
-    const today = new Date()
-    const tomorrow = new Date(today)
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    
-    if (date.toDateString() === today.toDateString()) return "Today"
-    if (date.toDateString() === tomorrow.toDateString()) return "Tomorrow"
-    
-    return date.toLocaleDateString('en-US', { 
-      weekday: 'short', 
-      month: 'short', 
-      day: 'numeric' 
-    })
-  }
+    const formatDate = (dateString) => {
+      // Create date from the string, assuming it's in YYYY-MM-DD format
+      const [year, month, day] = dateString.split('-').map(Number);
+      const date = new Date(year, month - 1, day);
+      
+      // Get today's date without time
+      const today = new Date();
+      const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      
+      // Get tomorrow's date
+      const tomorrow = new Date(todayDate);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      // Compare dates
+      if (date.getTime() === todayDate.getTime()) return "Today";
+      if (date.getTime() === tomorrow.getTime()) return "Tomorrow";
+      
+      // Return formatted date
+      return date.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+    }
 
   // Check if task is overdue (date/time has passed)
   const isTaskOverdue = (task) => {
@@ -84,16 +230,18 @@ const Task = () => {
     return taskDateTime < now
   }
 
-  // Check if task is today
-  const isTaskToday = (task) => {
-    if (task.completed) return false
-    
-    const taskDate = new Date(task.date)
-    const today = new Date()
-    
-    return taskDate.toDateString() === today.toDateString()
-  }
-
+  // Check if task is today (for "today" tab - non-completed only)
+    const isTaskToday = (task) => {
+      if (task.completed) return false;
+      
+      const todayStr = getTodayDateString();
+      return task.date === todayStr;
+    }
+  // Check if date is today (regardless of completion status)
+    const isDateToday = (task) => {
+      const todayStr = getTodayDateString();
+      return task.date === todayStr;
+    }
   // Check if task is upcoming (future date)
   const isTaskUpcoming = (task) => {
     if (task.completed) return false
@@ -109,7 +257,6 @@ const Task = () => {
   }
 
   // Check if task is from previous day (yesterday or earlier)
-// Check if task is from previous day (yesterday or earlier)
   const isTaskPreviousDay = (task) => {
     const taskDate = new Date(task.date)
     const today = new Date()
@@ -128,6 +275,14 @@ const Task = () => {
     
     return taskDateOnly < todayOnly
   }
+  
+  const getTodayDateString = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
   // Get task status
   const getStatus = (task) => {
     if (task.completed) return "completed"
@@ -142,19 +297,38 @@ const Task = () => {
   }
 
   const addTask = async () => {
+    // Check if user can assign tasks
+    if (!canAssignTasks()) {
+      alert("You don't have permission to assign tasks")
+      return
+    }
+
     if (!form.title || !form.date || !form.time || !form.userId) {
       alert("Please fill all required fields")
       return
     }
 
+    // Check if current user can assign to selected user
+    const selectedUser = users.find(u => String(u._id) === String(form.userId))
+    if (!selectedUser || !canAssignToUser(selectedUser)) {
+      alert("You don't have permission to assign tasks to this user")
+      return
+    }
+
     try {
+      const currentUserId = getCurrentUserId();
+      if (!currentUserId) {
+        alert("User session expired. Please login again.");
+        return;
+      }
+
       await axios.post(`/api/tasks`, {
         title: form.title,
         description: form.description,
         date: form.date,
         time: form.time,
         assignedTo: form.userId,
-        createdBy: form.userId
+        createdBy: currentUserId // Add createdBy field
       })
 
       setForm({
@@ -173,6 +347,18 @@ const Task = () => {
   }
   
   const toggleTaskComplete = async (task) => {
+    // Check if user can modify this task
+    if (!canModifyTask(task)) {
+      alert("You don't have permission to modify this task")
+      return
+    }
+
+    // Prevent marking completed tasks as incomplete
+    if (task.completed) {
+      alert("Completed tasks cannot be marked as incomplete")
+      return
+    }
+
     try {
       await axios.patch(`/api/tasks/${task._id}`, {
         completed: !task.completed
@@ -183,18 +369,22 @@ const Task = () => {
     }
   }
 
-  const deleteTask = async (id) => {
+  const deleteTask = async (task) => {
+    if (!canDeleteTask(task)) {
+      alert("You don't have permission to delete this task")
+      return
+    }
+
     if (!window.confirm("Delete this task?")) return
 
     try {
-      await axios.delete(`/api/tasks/${id}`)
+      await axios.delete(`/api/tasks/${task._id}`)
       fetchTasks()
     } catch (err) {
       console.error(err)
     }
   }
 
-  // Calculate stats
   // Calculate stats (excluding completed previous days tasks from "total")
   const stats = {
     total: tasks.filter(task => {
@@ -205,60 +395,89 @@ const Task = () => {
     upcoming: tasks.filter(t => isTaskUpcoming(t)).length,
     overdue: tasks.filter(t => isTaskOverdue(t)).length,
     completed: tasks.filter(t => {
-      const isPreviousDay = isTaskPreviousDay(t)
-      return t.completed && !isPreviousDay
+      const taskDate = new Date(t.date)
+      const today = new Date()
+      
+      // Clear times for date-only comparison
+      const taskDateOnly = new Date(
+        taskDate.getFullYear(), 
+        taskDate.getMonth(), 
+        taskDate.getDate()
+      )
+      const todayOnly = new Date(
+        today.getFullYear(), 
+        today.getMonth(), 
+        today.getDate()
+      )
+      
+      // Count completed tasks from today or future
+      return t.completed && taskDateOnly >= todayOnly
     }).length,
     pending: tasks.filter(t => !t.completed && !isTaskOverdue(t)).length,
   }
 
-// Filter tasks based on active tab
-const filteredTasks = tasks.filter((task) => {
-  const isPreviousDay = isTaskPreviousDay(task)
-  
-  if (activeTab === "all") {
-    // Show all tasks EXCEPT completed tasks from previous days
-    if (task.completed && isPreviousDay) {
-      return false // Hide completed previous days tasks
+  // Filter tasks based on active tab
+  const filteredTasks = tasks.filter((task) => {
+    const isPreviousDay = isTaskPreviousDay(task)
+    
+    if (activeTab === "all") {
+      // Show all tasks EXCEPT completed tasks from previous days
+      if (task.completed && isPreviousDay) {
+        return false // Hide completed previous days tasks
+      }
+      return true // Show everything else
     }
-    return true // Show everything else
-  }
-  
-  if (activeTab === "today") {
-    // Only show today's tasks (non-completed)
-    return isTaskToday(task)
-  }
-  
-  if (activeTab === "upcoming") {
-    // Only show upcoming tasks (non-completed)
-    return isTaskUpcoming(task)
-  }
-  
-  if (activeTab === "overdue") {
-    // Only show overdue tasks (non-completed)
-    return isTaskOverdue(task)
-  }
-  
-  if (activeTab === "completed") {
-    // Show only completed tasks from today or future
-    // Hide completed tasks from previous days
-    if (task.completed && isPreviousDay) {
-      return false
+    
+    if (activeTab === "today") {
+      // Only show today's tasks (non-completed)
+      return isTaskToday(task)
     }
-    return task.completed
-  }
-  
-  if (activeTab === "pending") {
-    // Show pending tasks (not completed and not overdue)
-    return !task.completed && !isTaskOverdue(task)
-  }
-  
-  if (activeTab === "calendar") {
-    // Show tasks for selected date
-    return task.date === selectedDate
-  }
-  
-  return true
-})
+    
+    if (activeTab === "upcoming") {
+      // Only show upcoming tasks (non-completed)
+      return isTaskUpcoming(task)
+    }
+    
+    if (activeTab === "overdue") {
+      // Only show overdue tasks (non-completed)
+      return isTaskOverdue(task)
+    }
+    
+    if (activeTab === "completed") {
+      // Show completed tasks from today or future
+      if (!task.completed) return false
+      
+      const taskDate = new Date(task.date)
+      const today = new Date()
+      
+      // Clear times for date-only comparison
+      const taskDateOnly = new Date(
+        taskDate.getFullYear(), 
+        taskDate.getMonth(), 
+        taskDate.getDate()
+      )
+      const todayOnly = new Date(
+        today.getFullYear(), 
+        today.getMonth(), 
+        today.getDate()
+      )
+      
+      // Show tasks that are completed AND from today or future
+      return taskDateOnly >= todayOnly
+    }
+    
+    if (activeTab === "pending") {
+      // Show pending tasks (not completed and not overdue)
+      return !task.completed && !isTaskOverdue(task)
+    }
+    
+    if (activeTab === "calendar") {
+      // Show tasks for selected date
+      return task.date === selectedDate
+    }
+    
+    return true
+  })
 
   // Group tasks by date for list view (only for list view)
   const groupedTasks = filteredTasks.reduce((acc, task) => {
@@ -282,9 +501,17 @@ const filteredTasks = tasks.filter((task) => {
   }
 
   const getTasksForDate = (date) => {
-    const dateStr = date.toISOString().split('T')[0]
-    return tasks.filter(task => task.date === dateStr)
-  }
+  // Format the date parameter to match task.date format (YYYY-MM-DD)
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const dateStr = `${year}-${month}-${day}`;
+  
+  return tasks.filter(task => {
+    // Ensure both dates are compared in same format
+    return task.date === dateStr;
+  });
+}
 
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
@@ -305,27 +532,34 @@ const filteredTasks = tasks.filter((task) => {
   }
 
   const handleDateClick = (date) => {
-    setSelectedDate(date.toISOString().split('T')[0])
-    setActiveTab("calendar")
+    // Create date string in YYYY-MM-DD format in local timezone
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const dateStr = `${year}-${month}-${day}`;
+    
+    setSelectedDate(dateStr);
+    setActiveTab("calendar");
   }
 
   // Generate calendar days
-  const generateCalendarDays = () => {
-    const daysInMonth = getDaysInMonth(currentYear, currentMonth)
-    const firstDayOfMonth = getFirstDayOfMonth(currentYear, currentMonth)
-    const days = []
-    
-    for (let i = 0; i < firstDayOfMonth; i++) {
-      days.push(null)
+    const generateCalendarDays = () => {
+      const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+      const firstDayOfMonth = getFirstDayOfMonth(currentYear, currentMonth);
+      const days = [];
+      
+      for (let i = 0; i < firstDayOfMonth; i++) {
+        days.push(null);
+      }
+      
+      for (let i = 1; i <= daysInMonth; i++) {
+        // Create date in local timezone without time component
+        const date = new Date(currentYear, currentMonth, i);
+        days.push(date);
+      }
+      
+      return days;
     }
-    
-    for (let i = 1; i <= daysInMonth; i++) {
-      const date = new Date(currentYear, currentMonth, i)
-      days.push(date)
-    }
-    
-    return days
-  }
 
   const calendarDays = generateCalendarDays()
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -336,13 +570,168 @@ const filteredTasks = tasks.filter((task) => {
     return users.find(u => String(u._id) === String(userId))
   }
 
+  // Get assignable users based on current user's role
+  const getAssignableUsers = () => {
+    const userRole = getCurrentUserRole();
+    if (!userRole) return [];
+    
+    return users.filter(user => canAssignToUser(user));
+  }
+
+
+  // Render task assignment section based on role
+  const renderAssignmentSection = () => {
+    const userRole = getCurrentUserRoleForDisplay();
+    
+    if (!canAssignTasks()) {
+      return (
+        <div className="sidebar-card">
+          <h3 className="sidebar-title">Task Management</h3>
+          <div className="permission-message">
+            <p>You can only view and complete assigned tasks.</p>
+            <p><strong>Role:</strong> {userRole}</p>
+          </div>
+        </div>
+      )
+    }
+
+    const renderCalendarDay = (date, index) => {
+      if (!date) {
+        return <div key={`empty-${index}`} className="calendar-day empty"></div>;
+      }
+      
+      // Format the date to match task.date format
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const dateStr = `${year}-${month}-${day}`;
+      
+      const tasksForDate = getTasksForDate(date);
+      const isSelected = dateStr === selectedDate;
+      
+      // Check if this date is today
+      const todayStr = getTodayDateString();
+      const isToday = dateStr === todayStr;
+      
+      return (
+        <button
+          key={dateStr}
+          className={`calendar-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''} ${tasksForDate.length > 0 ? 'has-tasks' : ''}`}
+          onClick={() => handleDateClick(date)}
+        >
+          <span className="day-number">{date.getDate()}</span>
+          {tasksForDate.length > 0 && (
+            <div className="day-tasks-indicator">
+              <span className="tasks-count">{tasksForDate.length}</span>
+            </div>
+          )}
+        </button>
+      );
+    }
+
+    // Then in your calendar grid rendering, use the updated function:
+    {calendarDays.map((date, index) => renderCalendarDay(date, index))}
+
+    const assignableUsers = getAssignableUsers();
+
+    return (
+      <div className="sidebar-card">
+        <h3 className="sidebar-title">Quick Assign Task</h3>
+        {/* <div className="user-role-info">
+          <span className="role-badge">{userRole}</span>
+        </div> */}
+        
+        <div className="form-group">
+          <label className="form-label">Task Title *</label>
+          <input
+            name="title"
+            placeholder="Enter task title"
+            value={form.title}
+            onChange={handleChange}
+            className="form-input"
+          />
+        </div>
+        
+        <div className="form-row">
+          <div className="form-group half">
+            <label className="form-label">Due Date *</label>
+            <input
+              type="date"
+              name="date"
+              value={form.date}
+              onChange={handleChange}
+              className="form-input"
+              min={new Date().toISOString().split('T')[0]}
+            />
+          </div>
+        </div>
+        
+        <div className="form-group">
+          <label className="form-label">Time *</label>
+          <input
+            type="time"
+            name="time"
+            value={form.time}
+            onChange={handleChange}
+            className="form-input"
+          />
+        </div>
+        
+        <div className="form-group">
+          <label className="form-label">Assigned To *</label>
+          <select
+            name="userId"
+            value={form.userId}
+            onChange={handleChange}
+            className="form-select"
+          >
+            <option value="">Select team member</option>
+            {assignableUsers.map((u) => (
+              <option key={u._id} value={u._id}>
+                {u.name} ({u.role})
+              </option>
+            ))}
+          </select>
+          {assignableUsers.length === 0 && (
+            <p className="helper-text">No users available to assign tasks to</p>
+          )}
+        </div>
+        
+        <div className="form-group">
+          <label className="form-label">Description</label>
+          <textarea
+            name="description"
+            placeholder="Add task description..."
+            value={form.description}
+            onChange={handleChange}
+            className="form-textarea"
+            rows="2"
+          />
+        </div>
+        
+        <button className="assign-btn" onClick={addTask} disabled={assignableUsers.length === 0}>
+          <span className="btn-icon">+</span>
+          Assign Task
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="task-admin-page">
       {/* Page Header */}
       <div className="page-header">
         <div className="header-content">
           <h1 className="page-title">Task Management</h1>
-          <p className="page-subtitle">Assign and manage tasks for your team</p>
+          <p className="page-subtitle">
+            {getCurrentUserRole() === "Techie" 
+              ? "View and complete your assigned tasks" 
+              : "Assign and manage tasks for your team"}
+          </p>
+          {/* <div className="user-info">
+            <span className="user-name">Logged in as: {getCurrentUserName()}</span>
+            <span className="user-role">({getCurrentUserRoleForDisplay()})</span>
+          </div> */}
         </div>
       </div>
 
@@ -400,81 +789,7 @@ const filteredTasks = tasks.filter((task) => {
       <div className="task-layout">
         {/* Left Sidebar - Quick Create Form */}
         <div className="task-sidebar">
-          <div className="sidebar-card">
-            <h3 className="sidebar-title">Quick Assign Task</h3>
-            
-            <div className="form-group">
-              <label className="form-label">Task Title *</label>
-              <input
-                name="title"
-                placeholder="Enter task title"
-                value={form.title}
-                onChange={handleChange}
-                className="form-input"
-              />
-            </div>
-            
-            <div className="form-row">
-              <div className="form-group half">
-                <label className="form-label">Due Date *</label>
-                <input
-                  type="date"
-                  name="date"
-                  value={form.date}
-                  onChange={handleChange}
-                  className="form-input"
-                  min={new Date().toISOString().split('T')[0]}
-                />
-              </div>
-            </div>
-            
-            <div className="form-group">
-              <label className="form-label">Time *</label>
-              <input
-                type="time"
-                name="time"
-                value={form.time}
-                onChange={handleChange}
-                className="form-input"
-              />
-            </div>
-            
-            <div className="form-group">
-              <label className="form-label">Assigned To *</label>
-              <select
-                name="userId"
-                value={form.userId}
-                onChange={handleChange}
-                className="form-select"
-              >
-                <option value="">Select team member</option>
-                {users
-                  .filter((u) => u.role === "Employee")
-                  .map((u) => (
-                    <option key={u._id} value={u._id}>
-                      {u.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
-            
-            <div className="form-group">
-              <label className="form-label">Description</label>
-              <textarea
-                name="description"
-                placeholder="Add task description..."
-                value={form.description}
-                onChange={handleChange}
-                className="form-textarea"
-                rows="2"
-              />
-            </div>
-            
-            <button className="assign-btn" onClick={addTask}>
-              <span className="btn-icon">+</span>
-              Assign Task
-            </button>
-          </div>
+          {renderAssignmentSection()}
 
           {/* Calendar Widget */}
           <div className="sidebar-card calendar-widget">
@@ -593,7 +908,10 @@ const filteredTasks = tasks.filter((task) => {
                     <div className="tasks-container">
                       {tasks.map((task) => {
                         const user = getUserById(task.assignedTo)
+                        const creator = getUserById(task.createdBy)
                         const status = getStatus(task)
+                        const canComplete = canModifyTask(task)
+                        const canDelete = canDeleteTask(task)
                         
                         return (
                           <div 
@@ -606,13 +924,19 @@ const filteredTasks = tasks.filter((task) => {
                                 className="task-check"
                                 checked={task.completed}
                                 onChange={() => toggleTaskComplete(task)}
+                                disabled={!canComplete || task.completed}
+                                title={task.completed ? "Task completed (cannot be changed)" : canComplete ? "Mark as complete" : "You cannot modify this task"}
                               />
                               <div className="task-info">
                                 <h4 className="task-title">{task.title}</h4>
                                 <div className="task-details">
                                   <span className="detail-item">
                                     <span className="detail-icon">👤</span>
-                                    {user?.name || "Unassigned"}
+                                    Assigned to: {user?.name || "Unassigned"} ({user?.role})
+                                  </span>
+                                  <span className="detail-item">
+                                    <span className="detail-icon">👨‍💼</span>
+                                    Created by: {creator?.name || "Unknown"} ({creator?.role})
                                   </span>
                                   <span className="detail-item">
                                     <span className="detail-icon">⏰</span>
@@ -635,13 +959,16 @@ const filteredTasks = tasks.filter((task) => {
                                 {status === "completed" && "Completed"}
                                 {status === "past" && "Past"}
                               </span>
-                              <button 
-                                style={{padding: "5px", backgroundColor : "white", fontWeight : "bold", border : "0px"}}
-                                className="delete-btn"
-                                onClick={() => deleteTask(task._id)}
-                              >
-                               <Trash2 size={20} color="black" />
-                              </button>
+                              {/* {canDelete && (
+                                <button 
+                                  style={{padding: "5px", backgroundColor: "white", fontWeight: "bold", border: "0px"}}
+                                  className="delete-btn"
+                                  onClick={() => deleteTask(task)}
+                                  title="Delete task"
+                                >
+                                  <Trash2 size={20} color="black" />
+                                </button>
+                              )} */}
                             </div>
                           </div>
                         )

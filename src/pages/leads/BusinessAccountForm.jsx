@@ -5,6 +5,8 @@ import { Form, Input, Button, Drawer, Row, Col, InputNumber, Select, Spin, Space
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { toast } from 'react-hot-toast';
 import axios from "../../api/axios";
+import DatePicker from "react-datepicker"
+import "react-datepicker/dist/react-datepicker.css"
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -28,7 +30,7 @@ const BusinessAccountForm = ({ visible, onClose, onSave, initialValues, allUsers
     const [products, setProducts] = useState([]);
     const [loadingProducts, setLoadingProducts] = useState(false);
     const [filteredUsers, setFilteredUsers] = useState(allUsers); // Initial state set to allUsers
-
+    const [selectedDate, setSelectedDate] = useState(null)
     const sourceType = Form.useWatch('sourceType', form);
     const selectedZone = Form.useWatch('zone', form);
 
@@ -184,37 +186,39 @@ const BusinessAccountForm = ({ visible, onClose, onSave, initialValues, allUsers
                                 <Input placeholder="Business Name" />
                             </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        {/* <Col span={12}>
                             <Form.Item name="gstNumber" label="GST Number" rules={[{ required: false, message: 'Please enter GST Number' }]}>
                                 <Input placeholder="GST Number" />
                             </Form.Item>
-                        </Col>
-                    </Row>
-                    <Row gutter={16}>
+                        </Col> */}
                         <Col span={12}>
                             <Form.Item name="contactName" label="Customer Name" rules={[{ required: true, message: 'Please enter contact person name' }]}>
                                 <Input placeholder="Contact Person Name" />
                             </Form.Item>
                         </Col>
+                    </Row>
+                    <Row gutter={16}>
+                        
                         <Col span={12}>
                             <Form.Item name="email" label="Email" rules={[{ required: true, message: 'Please enter email' }]}>
                                 <Input placeholder="Email" />
                             </Form.Item>
                         </Col>
-                    </Row>
-                    <Row gutter={16}>
-                        <Col span={12}>
-                            <Form.Item name="phoneNumber" label="Phone Number">
-                                <Input placeholder="Phone Number (Optional)" />
-                            </Form.Item>
-                        </Col>
-                        <Col span={12}>
+                         <Col span={12}>
                             <Form.Item name="mobileNumber" label="Mobile Number" rules={[{ required: true, message: 'Please enter mobile number' }]}>
                                 <Input placeholder="Mobile Number" />
                             </Form.Item>
                         </Col>
                     </Row>
                     <Row gutter={16}>
+                        {/* <Col span={12}>
+                            <Form.Item name="phoneNumber" label="Phone Number">
+                                <Input placeholder="Phone Number (Optional)" />
+                            </Form.Item>
+                        </Col> */}
+                       
+                    </Row>
+                    {/* <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
                                 name="primaryContactPersonName"
@@ -240,9 +244,9 @@ const BusinessAccountForm = ({ visible, onClose, onSave, initialValues, allUsers
                                 </Select>
                             </Form.Item>
                         </Col>
-                    </Row>
+                    </Row> */}
 
-                    <div style={{ marginBottom: 16 }}>
+                    {/* <div style={{ marginBottom: 16 }}>
                         <Title level={5} style={{ marginBottom: 8 }}>Additional Contact Persons</Title>
                     </div>
                     <Form.List name="additionalContactPersons">
@@ -297,7 +301,7 @@ const BusinessAccountForm = ({ visible, onClose, onSave, initialValues, allUsers
                                 </Form.Item>
                             </>
                         )}
-                    </Form.List>
+                    </Form.List> */}
 
                     <Row gutter={16}>
                         <Col span={12}>
@@ -306,9 +310,16 @@ const BusinessAccountForm = ({ visible, onClose, onSave, initialValues, allUsers
                             </Form.Item>
                         </Col>
                         <Col span={12}>
-                            <Form.Item name="addressLine2" label="Address Line 2">
-                                <Input placeholder="Address Line 2 (Optional)" />
-                            </Form.Item>
+                            <Form.Item name="startDate" label="Start Date">
+                                <DatePicker
+                                    selected={selectedDate}
+                                    onChange={(date) => setSelectedDate(date)}
+                                    dateFormat="dd/MM/yyyy"
+                                    placeholderText="Select a date"
+                                    customInput={<Input size="large" />}
+                                    className="antd-datepicker"
+                                />
+                                </Form.Item>
                         </Col>
                     </Row>
 
@@ -374,7 +385,7 @@ const BusinessAccountForm = ({ visible, onClose, onSave, initialValues, allUsers
                         </Select>
                     </Form.Item>
 
-                    <Form.Item name="zone" label="Zone">
+                    {/* <Form.Item name="zone" label="Zone">
                         <Select
                             placeholder="Select a zone (optional)"
                             allowClear
@@ -392,7 +403,7 @@ const BusinessAccountForm = ({ visible, onClose, onSave, initialValues, allUsers
                                 </Option>
                             ))}
                         </Select>
-                    </Form.Item>
+                    </Form.Item> */}
 
                     <Form.Item name="assignedTo" label="Assigned To">
                         <Select
@@ -438,7 +449,8 @@ const BusinessAccountForm = ({ visible, onClose, onSave, initialValues, allUsers
                             ))}
                         </Select>
                     </Form.Item>
-
+                    
+                 
                     <Form.Item name="noteInput" label="Add Note">
                         <TextArea rows={3} placeholder="Add a note (it will be timestamped)" />
                     </Form.Item>
